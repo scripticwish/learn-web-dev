@@ -1,13 +1,413 @@
-/* Стили страницы.
-   Пишите здесь. */
+/* Базовые настройки */
+:root {
+    --color-bg: #fcfaf7;
+    --color-bg-card: #ffffff;
+    --color-text-main: #1a1a1a;
+    --color-text-muted: #6b6b6b;
+    --color-primary: #b33923;
+    --color-primary-hover: #922c1a;
+    --color-dark-green: #1a3329;
+    --color-border: #e6e1d8;
+    --color-border-active: #d3cbc1;
+    --color-disabled-bg: #f4f2ef;
+    --color-disabled-text: #a3a3a3;
+    
+    --font-main: 'Inter', sans-serif;
+}
 
 * {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
 }
 
 body {
-  min-height: 100vh;
-  font-family: sans-serif;
+    font-family: var(--font-main);
+    background-color: var(--color-bg);
+    color: var(--color-text-main);
+    line-height: 1.5;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 20px;
+    width: 100%;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+/* Общие стили кнопок */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 24px;
+    font-size: 16px;
+    font-weight: 500;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: none;
+    font-family: inherit;
+}
+
+.btn--primary {
+    background-color: var(--color-primary);
+    color: #fff;
+}
+
+.btn--primary:hover {
+    background-color: var(--color-primary-hover);
+}
+
+.btn--outline {
+    background-color: transparent;
+    border: 1px solid var(--color-border-active);
+    color: var(--color-text-main);
+}
+
+.btn--outline:hover {
+    background-color: var(--color-bg-card);
+}
+
+/* Шапка */
+.header {
+    background-color: var(--color-bg);
+    padding: 20px 0;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.header__container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.header__logo {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.header__nav {
+    display: flex;
+    gap: 24px;
+}
+
+.header__nav a {
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.header__nav a:hover {
+    color: var(--color-primary);
+}
+
+/* Шаги (Прогресс-бар) */
+.steps {
+    display: flex;
+    justify-content: space-between;
+    margin: 30px 0 40px;
+    position: relative;
+}
+
+.step {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.step__line {
+    height: 3px;
+    background-color: var(--color-border);
+    border-radius: 2px;
+    width: 95%;
+}
+
+.step__text {
+    font-size: 13px;
+    color: var(--color-text-muted);
+}
+
+.step--active .step__line {
+    background-color: var(--color-primary);
+}
+
+.step--active .step__text {
+    color: var(--color-primary);
+    font-weight: 500;
+}
+
+/* Заголовки */
+.breadcrumbs {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--color-text-muted);
+    margin-bottom: 15px;
+}
+
+.breadcrumbs a {
+    color: var(--color-primary);
+    font-weight: 600;
+}
+
+.page-header h1 {
+    font-size: 42px;
+    font-weight: 400;
+    margin-bottom: 10px;
+    letter-spacing: -0.5px;
+}
+
+.subtitle {
+    font-size: 16px;
+    color: var(--color-text-muted);
+    margin-bottom: 40px;
+}
+
+/* Сетка записи */
+.booking-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 40px;
+}
+
+.card {
+    background-color: var(--color-bg-card);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    padding: 30px;
+}
+
+/* Календарь */
+.calendar__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.calendar__header h2 {
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.calendar__nav {
+    display: flex;
+    gap: 8px;
+}
+
+.calendar__btn {
+    background: var(--color-disabled-bg);
+    border: none;
+    border-radius: 4px;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--color-text-main);
+}
+
+.calendar__grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    row-gap: 12px;
+    text-align: center;
+}
+
+.calendar__day-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    margin-bottom: 8px;
+}
+
+.calendar__day {
+    font-size: 16px;
+    padding: 8px 0;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    margin: 0 auto;
+}
+
+.calendar__day--disabled {
+    color: var(--color-disabled-text);
+    cursor: default;
+}
+
+.calendar__day--selected {
+    background-color: var(--color-dark-green);
+    color: #fff;
+    font-weight: 600;
+}
+
+.calendar__day--available {
+    background-color: #f8f5f0;
+    color: var(--color-text-main);
+}
+
+/* Выбор времени */
+.time-selector__date {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-primary);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+.time-selector h2 {
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 24px;
+}
+
+.time-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.time-btn {
+    background-color: var(--color-bg-card);
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    padding: 12px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+    line-height: 1.2;
+}
+
+.time-btn:hover:not(.time-btn--disabled) {
+    border-color: var(--color-dark-green);
+}
+
+.time-btn--disabled {
+    background-color: var(--color-disabled-bg);
+    color: var(--color-disabled-text);
+    cursor: default;
+    border-color: var(--color-disabled-bg);
+}
+
+.time-btn--disabled span {
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.time-btn--selected {
+    background-color: var(--color-dark-green);
+    color: #fff;
+    border-color: var(--color-dark-green);
+}
+
+/* Нижняя панель действий */
+.action-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 0 60px;
+}
+
+.action-bar__info {
+    font-size: 15px;
+    color: var(--color-text-muted);
+}
+
+/* Подвал */
+.footer {
+    background-color: var(--color-dark-green);
+    color: #fff;
+    padding: 60px 0 20px;
+    margin-top: auto;
+}
+
+.footer__container {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 40px;
+    margin-bottom: 60px;
+}
+
+.footer__logo {
+    font-size: 32px;
+    font-weight: 700;
+    display: block;
+    margin-bottom: 12px;
+}
+
+.footer__col p {
+    color: #b3c0b9;
+    margin-bottom: 8px;
+    font-size: 15px;
+}
+
+.footer__col h4 {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+    color: #fff;
+}
+
+.footer__bottom {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 13px;
+    color: #b3c0b9;
+}
+
+.footer__bottom a {
+    text-decoration: underline;
+}
+
+/* Адаптивность для мобильных устройств */
+@media (max-width: 768px) {
+    .header__nav {
+        display: none; /* Скрываем меню на мобильных */
+    }
+    
+    .booking-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .page-header h1 {
+        font-size: 32px;
+    }
+
+    .footer__container {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+
+    .footer__bottom {
+        flex-direction: column;
+        gap: 10px;
+        text-align: center;
+    }
+    
+    .action-bar {
+        flex-direction: column;
+        gap: 20px;
+    }
 }
