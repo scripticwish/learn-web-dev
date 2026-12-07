@@ -1,115 +1,78 @@
-// Серверный API для Vite.
-//
-// Работает как плагин Vite: перехватывает запросы к /api/* и отдаёт
-// JSON. Всё остальное пропускает дальше — чтобы Vite отдавал HTML,
-// CSS, JS и картинки.
-//
-// Когда появится настоящий backend на Python — этот файл исчезнет,
-// а клиент продолжит обращаться к тем же URL (/api/...).
-import { database } from "./database.js";
+import { database } from './database.js';
 
-// Задержка ответа, имитирует сеть.
-// 0    — отвечать мгновенно (удобно при разработке)
-// 500  — полсекунды (видно «Загрузка…»)
-// 1500 — медленно
-const DELAY_MS = 500;
-
-// Промис-обёртка для setTimeout — чтобы использовать await.
-function delay(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-// Отправка JSON-ответа с нужным статусом и CORS-заголовками.
-function sendJson(res, status, data) {
-  res.statusCode = status;
-  res.setHeader("Content-Type", "application/json; charset=utf-8");
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-  res.end(JSON.stringify(data));
-}
-
-export default function apiMiddleware() {
+export default function mockServerPlugin() {
   return {
-    name: "api-middleware",
+    name: 'mock-server',
     configureServer(server) {
-      console.log("API middleware загружен");
-
       server.middlewares.use(async (req, res, next) => {
-        // Не /api/* — пропускаем дальше, пусть Vite обрабатывает.
-        if (!req.url.startsWith("/api/")) {
-          return next();
-        }
-
-        // CORS-preflight (OPTIONS).
-        // Браузер сначала спрашивает разрешение, и только потом
-        // шлёт настоящий запрос.
-        if (req.method === "OPTIONS") {
-          res.setHeader("Access-Control-Allow-Origin", "*");
-          res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-          res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-          res.statusCode = 204;
-          res.end();
+        const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+        
+        // 1. Отдаем "сегодня"
+        if (req.url === '/api/booking/today') {
+          await delay(1000);
+          res.setHeader('Content-Type', 'application/json');
+          
+          // Разбиваем строку "2026-12-07" на объект { day, month, year }
+          const dateParts = database.today.split('-');
+          const dateObj = {
+            year: Number(dateParts[0]),
+            month: Number(dateParts[1]) - 1, // Месяц 0-индексный (Декабрь = 11)
+            day: Number(dateParts[2])
+          };
+          
+          res.end(JSON.stringify(dateObj)); 
           return;
         }
 
-        // ------------------------------------------------------------------
-        // GET /api/booking/today
-        //
-        // «Сегодня» по мнению сервера.
-        // Формат: { day, month, year }. Месяц — 0-индексный.
-        // ------------------------------------------------------------------
-        if (req.method === "GET" && req.url === "/api/booking/today") {
-          await delay(DELAY_MS);
-          return sendJson(res, 200, database.today);
-        }
+        // 2. Отдаем слоты
+        if (req.url.startsWith('/api/slots')) {
+          const url = new URL(req.url, `http://${req.headers.host}`);
+          const day = url.searchParams.get('day');
+          const month = url.searchParams.get('month');
+          const year = url.searchParams.get('year');
+          
+          await delay(1000);
+          res.setHeader('Content-Type', 'application/json');
 
-        // ------------------------------------------------------------------
-        // GET /api/slots?day=&month=&year=
-        //
-        // Слоты на указанную дату.
-        // day   — число месяца (1–31).
-        // month — месяц, 0-индексный (0 = январь, 9 = октябрь).
-        // year  — год (2026).
-        //
-        // Возвращаем объект с двумя полями:
-        //   date  — та же дата, что пришла в запросе.
-        //           Нужна клиенту, чтобы понять, к какому дню
-        //           относятся слоты. Если пользователь быстро
-        //           кликает по дням, ответы могут прийти
-        //           не в том порядке — по этому полю клиент
-        //           поймёт, какой из них актуальный.
-        //   slots — массив слотов [{ time, available }].
-        // ------------------------------------------------------------------
-        const slotsMatch = req.url.match(/^\/api\/slots/);
-        if (req.method === "GET" && slotsMatch) {
-          await delay(DELAY_MS);
-          const url = new URL(req.url, "http://localhost");
-          const day = parseInt(url.searchParams.get("day"));
-          const month = parseInt(url.searchParams.get("month"));
-          const year = parseInt(url.searchParams.get("year"));
-
-          // Проверяем, что дата пришла полностью.
-          if (isNaN(day) || isNaN(month) || isNaN(year)) {
-            return sendJson(res, 400, {
-              error: "Нужны параметры day, month, year",
-            });
+          if (!day || !month || !year) {
+            res.statusCode = 400;
+            res.end(JSON.stringify({ error: 'Нужны параметры day, month, year' }));
+            return;
           }
 
-          // Имитация: чётный день — один набор, нечётный — другой.
-          // Клиент этой логики не видит.
-          const isEven = day % 2 === 0;
-          const slots = isEven ? database.slotsEvenDay : database.slotsOddDay;
-
-          return sendJson(res, 200, {
-            date: { day, month, year },
-            slots,
-          });
+          // Формируем ключ так, как он записан в database.js (через подчеркивания)
+          // Месяц прибавляем 1, так как с клиента он приходит 0-индексным
+          const formattedMonth = String(Number(month) + 1).padStart(2, '0');
+          const formattedDay = String(day).padStart(2, '0');
+          // Ищем слоты по ключу
+          const key = `slots_${year}_${formattedMonth}_${formattedDay}`;
+          
+          // Если на этот день нет расписания в базе, 
+          // отдаем стандартный набор слотов (чтобы интерфейс не был пустым)
+          let slots = database[key];
+          
+          if (!slots) {
+            slots = [
+              { id: 1, time: '09:00', busy: false },
+              { id: 2, time: '10:00', busy: false },
+              { id: 3, time: '11:00', busy: true }, // Занято
+              { id: 4, time: '12:00', busy: false },
+              { id: 5, time: '13:00', busy: false },
+              { id: 6, time: '14:00', busy: true }, // Занято
+              { id: 7, time: '15:00', busy: false },
+              { id: 8, time: '16:00', busy: false }
+            ];
+          }
+          
+          res.end(JSON.stringify({ 
+            date: { day: Number(day), month: Number(month), year: Number(year) }, 
+            slots: slots 
+          }));
+          return;
         }
 
-        // Всё остальное — 404.
-        return sendJson(res, 404, { error: `Не найдено: ${req.url}` });
+        next();
       });
-    },
+    }
   };
 }
